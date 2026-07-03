@@ -1,0 +1,14 @@
+2026/07/03 23:29:11 [ActiveMQ] Subscribing to queue: queue.purchase
+2026/07/03 23:29:11 [ActiveMQ] Consumer started successfully
+2026/07/03 23:29:34 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:34 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:34 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:38 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:38 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:38 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:39 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:39 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:39 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:45 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:45 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:46 [ActiveMQ] Received purchase message: SKU=a111, Qty=1

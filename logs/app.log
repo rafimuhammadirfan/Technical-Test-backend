@@ -1,0 +1,78 @@
+2026/07/03 23:29:11 Successfully connected to PostgreSQL database: Skilltest_erajaya
+2026/07/03 23:29:11 [DEBUG] Dialing Redis at: "localhost:6379" (DB: 0)
+2026/07/03 23:29:11 Redis Connected
+2026/07/03 23:29:11 [DEBUG] Dialing Redis at: "localhost:6379" (DB: 0)
+2026/07/03 23:29:11 [ActiveMQ] Subscribing to queue: queue.purchase
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+2026/07/03 23:29:11 [ActiveMQ] Consumer started successfully
+[GIN-debug] POST   /products/                --> Skilltest_erajaya/internal/handler.(*ProductHandler).Create-fm (3 handlers)
+[GIN-debug] GET    /products/                --> Skilltest_erajaya/internal/handler.(*ProductHandler).GetAll-fm (3 handlers)
+[GIN-debug] GET    /products/:sku            --> Skilltest_erajaya/internal/handler.(*ProductHandler).GetBySKU-fm (3 handlers)
+[GIN-debug] PUT    /products/:sku            --> Skilltest_erajaya/internal/handler.(*ProductHandler).Update-fm (3 handlers)
+[GIN-debug] DELETE /products/:sku            --> Skilltest_erajaya/internal/handler.(*ProductHandler).Delete-fm (3 handlers)
+[GIN-debug] POST   /products/:sku/purchase   --> Skilltest_erajaya/internal/handler.(*ProductHandler).Purchase-fm (3 handlers)
+2026/07/03 23:29:11 🚀 Server running on :8080
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://github.com/gin-gonic/gin/blob/master/docs/doc.md#dont-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+2026/07/03 23:29:34 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:34 [Purchase Service] Current stock in Redis for SKU a111: 4
+2026/07/03 23:29:34 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 3
+2026/07/03 23:29:34 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:34 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:34 [Purchase Service] Purchase request successfully queued for SKU: a111
+[GIN] 2026/07/03 - 23:29:34 | 202 |   4.05ms |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:34 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:34 [ProductService] Background worker reducing database stock for SKU=a111, Qty=1
+2026/07/03 23:29:34 [ProductService] Successfully reduced database stock for SKU=a111, Qty=1
+2026/07/03 23:29:38 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:38 [Purchase Service] Current stock in Redis for SKU a111: 3
+2026/07/03 23:29:38 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 2
+2026/07/03 23:29:38 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:38 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:38 [Purchase Service] Purchase request successfully queued for SKU: a111
+[GIN] 2026/07/03 - 23:29:38 | 202 |   2.44ms |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:38 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:38 [ProductService] Background worker reducing database stock for SKU=a111, Qty=1
+2026/07/03 23:29:38 [ProductService] Successfully reduced database stock for SKU=a111, Qty=1
+2026/07/03 23:29:39 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:39 [Purchase Service] Current stock in Redis for SKU a111: 2
+2026/07/03 23:29:39 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 1
+2026/07/03 23:29:39 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:39 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:39 [Purchase Service] Purchase request successfully queued for SKU: a111
+[GIN] 2026/07/03 - 23:29:39 | 202 |   4.49ms |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:39 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:39 [ProductService] Background worker reducing database stock for SKU=a111, Qty=1
+2026/07/03 23:29:39 [ProductService] Successfully reduced database stock for SKU=a111, Qty=1
+2026/07/03 23:29:45 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:45 [Purchase Service] Current stock in Redis for SKU a111: 1
+2026/07/03 23:29:45 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 0
+2026/07/03 23:29:45 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
+2026/07/03 23:29:45 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:45 [Purchase Service] Purchase request successfully queued for SKU: a111
+[GIN] 2026/07/03 - 23:29:45 | 202 |   5.54ms |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:46 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+2026/07/03 23:29:46 [ProductService] Background worker reducing database stock for SKU=a111, Qty=1
+2026/07/03 23:29:46 [ProductService] Successfully reduced database stock for SKU=a111, Qty=1
+2026/07/03 23:29:48 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:48 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:48 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+[GIN] 2026/07/03 - 23:29:48 | 400 |  846.8µs |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:52 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:52 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:52 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+[GIN] 2026/07/03 - 23:29:52 | 400 |   1.23ms |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:52 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:52 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:52 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+[GIN] 2026/07/03 - 23:29:52 | 400 |  522.3µs |             ::1 | POST     "/products/a111/purchase"
+2026/07/03 23:29:53 [Purchase Service] Received request for SKU: a111, Qty: 1
+2026/07/03 23:29:53 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:53 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+[GIN] 2026/07/03 - 23:29:53 | 400 |   2.07ms |             ::1 | POST     "/products/a111/purchase"

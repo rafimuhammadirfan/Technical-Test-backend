@@ -24,6 +24,12 @@ func ConnectDB(cfg *config.Config) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("failed to create connection pool: %w", err)
 	}
 
+	// Verify the connection is active
+	if err := pool.Ping(context.Background()); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("failed to ping database: %w", err)
+	}
+
 	log.Printf("Successfully connected to PostgreSQL database: %s", cfg.DBName)
 	return pool, nil
 }

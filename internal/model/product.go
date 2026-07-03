@@ -27,3 +27,12 @@ type UpdateProductRequest struct {
 type DeleteProductRequest struct {
 	ID string `json:"id" binding:"required"`
 }
+
+type PurchaseRequest struct {
+	Qty int `json:"qty" binding:"gt=0"`
+}
+
+type PurchaseMessage struct {
+	SKU string `json:"sku"`
+	Qty int    `json:"qty"`
+}

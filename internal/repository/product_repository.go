@@ -86,7 +86,7 @@ func (r *ProductRepository) ExistsByIDOrSKU(ctx context.Context, id string, sku 
 	return &product, nil
 }
 
-func (r *ProductRepository) purchase(ctx context.Context, sku string, qty int) error {
+func (r *ProductRepository) Purchase(ctx context.Context, sku string, qty int) error {
 	query := "UPDATE products SET qty = qty - $1 WHERE sku = $2 AND qty >= $1"
 	result, err := r.db.Exec(ctx, query, qty, sku)
 	if err != nil {
@@ -96,4 +96,24 @@ func (r *ProductRepository) purchase(ctx context.Context, sku string, qty int) e
 		return errors.New("insufficient quantity")
 	}
 	return nil
+}
+
+func (r *ProductRepository) GetStock(ctx context.Context) ([]model.Product, error) {
+	query := "SELECT sku, qty FROM products"
+	rows, err := r.db.Query(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var products []model.Product
+	for rows.Next() {
+		var product model.Product
+		err := rows.Scan(&product.SKU, &product.Qty)
+		if err != nil {
+			return nil, err
+		}
+		products = append(products, product)
+	}
+	return products, nil
 }

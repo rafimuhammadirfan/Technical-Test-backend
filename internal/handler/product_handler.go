@@ -1,9 +1,11 @@
 package handler
 
 import (
+	"log"
+	"net/http"
+
 	"Skilltest_erajaya/internal/model"
 	"Skilltest_erajaya/internal/service"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
@@ -114,5 +116,30 @@ func (h *ProductHandler) Delete(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Product deleted successfully",
+	})
+}
+
+func (h *ProductHandler) Purchase(c *gin.Context) {
+	var req model.PurchaseRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	sku := c.Param("sku")
+	err := h.service.Purchase(c.Request.Context(), sku, req.Qty)
+	if err != nil {
+		log.Printf("[Handler] ERROR purchase failed for SKU %s: %v", sku, err)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusAccepted, gin.H{
+		"message": "Order sedang diproses",
 	})
 }

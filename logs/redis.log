@@ -1,0 +1,19 @@
+2026/07/03 23:29:11 [DEBUG] Dialing Redis at: "localhost:6379" (DB: 0)
+2026/07/03 23:29:11 Redis Connected
+2026/07/03 23:29:11 [DEBUG] Dialing Redis at: "localhost:6379" (DB: 0)
+2026/07/03 23:29:34 [Purchase Service] Current stock in Redis for SKU a111: 4
+2026/07/03 23:29:34 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 3
+2026/07/03 23:29:38 [Purchase Service] Current stock in Redis for SKU a111: 3
+2026/07/03 23:29:38 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 2
+2026/07/03 23:29:39 [Purchase Service] Current stock in Redis for SKU a111: 2
+2026/07/03 23:29:39 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 1
+2026/07/03 23:29:45 [Purchase Service] Current stock in Redis for SKU a111: 1
+2026/07/03 23:29:45 [Purchase Service] Decreased stock in Redis for SKU a111. Remaining: 0
+2026/07/03 23:29:48 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:48 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+2026/07/03 23:29:52 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:52 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+2026/07/03 23:29:52 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:52 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
+2026/07/03 23:29:53 [Purchase Service] Current stock in Redis for SKU a111: 0
+2026/07/03 23:29:53 [Purchase Service] Insufficient stock in Redis for SKU a111: requested 1, available 0
