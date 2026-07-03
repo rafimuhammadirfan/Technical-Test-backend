@@ -2,7 +2,7 @@ package config
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"net"
 	"os"
 	"strconv"
@@ -38,7 +38,7 @@ type Config struct {
 
 func LoadConfig() *Config {
 	if err := godotenv.Load(); err != nil {
-		log.Printf("Warning: .env file not found or failed to load: %v", err)
+		slog.Warn("Warning: .env file not found or failed to load", slog.Any("error", err))
 	}
 
 	return &Config{
@@ -80,7 +80,7 @@ func (c *Config) NewRedisClient() *redis.Client {
 	}
 
 	addr := c.RedisHost + ":" + c.RedisPort
-	log.Printf("[DEBUG] Dialing Redis at: %q (DB: %d)", addr, redisDB)
+	slog.Info("Dialing Redis", slog.String("addr", addr), slog.Int("db", redisDB))
 
 	return redis.NewClient(&redis.Options{
 		Addr:     addr,

@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"log/slog"
 
 	"Skilltest_erajaya/internal/config"
 	"Skilltest_erajaya/internal/db"
@@ -24,11 +25,11 @@ func main() {
 		log.Fatal(err)
 	}
 
-	log.Println("Redis Connected")
+	slog.Info("Redis Connected")
 
 	r := router.SetupRouter(cfg, pool)
 
-	log.Printf("🚀 Server running on :%s", cfg.AppPort)
+	slog.Info("🚀 Server running", slog.String("port", cfg.AppPort))
 	if err := r.Run(":" + cfg.AppPort); err != nil {
 		log.Fatalf("failed to start server: %v", err)
 	}

@@ -1,13 +1,13 @@
 package messaging
 
 import (
+	"Skilltest_erajaya/internal/config"
+	"Skilltest_erajaya/internal/logger"
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"time"
-
-	"Skilltest_erajaya/internal/config"
 
 	"github.com/go-stomp/stomp/v3"
 )
@@ -19,8 +19,9 @@ type ActiveMQClient struct {
 }
 
 type PurchaseMessage struct {
-	SKU string `json:"sku"`
-	Qty int    `json:"qty"`
+	SKU     string `json:"sku"`
+	Qty     int    `json:"qty"`
+	TraceID string `json:"trace_id,omitempty"`
 }
 
 func NewActiveMQClient(cfg *config.Config) (*ActiveMQClient, error) {
@@ -43,10 +44,16 @@ func (c *ActiveMQClient) Close() {
 }
 
 // PublishPurchase sends a purchase message to ActiveMQ
-func (c *ActiveMQClient) PublishPurchase(sku string, qty int) error {
+func (c *ActiveMQClient) PublishPurchase(ctx context.Context, sku string, qty int) error {
+	traceID := ""
+	if tid, ok := ctx.Value(logger.TraceIDKey).(string); ok {
+		traceID = tid
+	}
+
 	msg := PurchaseMessage{
-		SKU: sku,
-		Qty: qty,
+		SKU:     sku,
+		Qty:     qty,
+		TraceID: traceID,
 	}
 
 	body, err := json.Marshal(msg)
@@ -59,22 +66,22 @@ func (c *ActiveMQClient) PublishPurchase(sku string, qty int) error {
 		return fmt.Errorf("failed to send message to ActiveMQ: %w", err)
 	}
 
-	log.Printf("[ActiveMQ] Published purchase message: SKU=%s, Qty=%d", sku, qty)
+	slog.InfoContext(ctx, "[ActiveMQ] Published purchase message", slog.String("sku", sku), slog.Int("qty", qty))
 	return nil
 }
 
 // StartConsumer starts consuming purchase messages in a background goroutine
-func (c *ActiveMQClient) StartConsumer(ctx context.Context, processFunc func(sku string, qty int) error) {
+func (c *ActiveMQClient) StartConsumer(ctx context.Context, processFunc func(ctx context.Context, sku string, qty int) error) {
 	go func() {
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			default:
-				log.Printf("[ActiveMQ] Subscribing to queue: %s", c.queue)
+				slog.InfoContext(ctx, "[ActiveMQ] Subscribing to queue", slog.String("queue", c.queue))
 				sub, err := c.conn.Subscribe(c.queue, stomp.AckClient)
 				if err != nil {
-					log.Printf("[ActiveMQ] Subscription failed: %v. Retrying in 5s...", err)
+					slog.ErrorContext(ctx, "[ActiveMQ] Subscription failed. Retrying in 5s...", slog.Any("error", err))
 					time.Sleep(5 * time.Second)
 
 					// Attempt to reconnect if connection lost
@@ -85,29 +92,35 @@ func (c *ActiveMQClient) StartConsumer(ctx context.Context, processFunc func(sku
 					continue
 				}
 
-				log.Printf("[ActiveMQ] Consumer started successfully")
+				slog.InfoContext(ctx, "[ActiveMQ] Consumer started successfully")
 				for {
 					msg, err := sub.Read()
 					if err != nil {
-						log.Printf("[ActiveMQ] Error reading message: %v. Reconnecting...", err)
+						slog.ErrorContext(ctx, "[ActiveMQ] Error reading message. Reconnecting...", slog.Any("error", err))
 						break
 					}
 
 					var pm PurchaseMessage
 					if err := json.Unmarshal(msg.Body, &pm); err != nil {
-						log.Printf("[ActiveMQ] Error unmarshaling message: %v. Message body: %s", err, string(msg.Body))
+						slog.ErrorContext(ctx, "[ActiveMQ] Error unmarshaling message", slog.Any("error", err), slog.String("body", string(msg.Body)))
 						// Ack to discard malformed messages
 						_ = c.conn.Ack(msg)
 						continue
 					}
 
-					log.Printf("[ActiveMQ] Received purchase message: SKU=%s, Qty=%d", pm.SKU, pm.Qty)
-					if err := processFunc(pm.SKU, pm.Qty); err != nil {
-						log.Printf("[ActiveMQ] Process function failed: %v", err)
+					// Create message context with trace ID
+					msgCtx := context.Background()
+					if pm.TraceID != "" {
+						msgCtx = context.WithValue(msgCtx, logger.TraceIDKey, pm.TraceID)
+					}
+
+					slog.InfoContext(msgCtx, "[ActiveMQ] Received purchase message", slog.String("sku", pm.SKU), slog.Int("qty", pm.Qty))
+					if err := processFunc(msgCtx, pm.SKU, pm.Qty); err != nil {
+						slog.ErrorContext(msgCtx, "[ActiveMQ] Process function failed", slog.Any("error", err))
 					}
 
 					if err := c.conn.Ack(msg); err != nil {
-						log.Printf("[ActiveMQ] Failed to ACK message: %v", err)
+						slog.ErrorContext(msgCtx, "[ActiveMQ] Failed to ACK message", slog.Any("error", err))
 					}
 				}
 				sub.Unsubscribe()

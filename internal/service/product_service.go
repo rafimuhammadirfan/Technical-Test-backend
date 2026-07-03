@@ -7,7 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 )
 
 type ProductService struct {
@@ -115,57 +115,56 @@ func (s *ProductService) SyncStockToRedis(ctx context.Context) error {
 }
 
 func (s *ProductService) Purchase(ctx context.Context, sku string, qty int) error {
-	log.Printf("[Purchase Service] Received request for SKU: %s, Qty: %d", sku, qty)
+	slog.InfoContext(ctx, "[Purchase Service] Received request", slog.String("sku", sku), slog.Int("qty", qty))
 	stock, err := s.redisRepo.GetStock(ctx, sku)
 	if err != nil {
-		log.Printf("[Purchase Service] Error getting stock from Redis for SKU %s: %v", sku, err)
+		slog.ErrorContext(ctx, "[Purchase Service] Error getting stock from Redis", slog.String("sku", sku), slog.Any("error", err))
 		return err
 	}
-	log.Printf("[Purchase Service] Current stock in Redis for SKU %s: %d", sku, stock)
+	slog.InfoContext(ctx, "[Purchase Service] Current stock in Redis", slog.String("sku", sku), slog.Int("stock", stock))
 
 	if stock < qty {
-		log.Printf("[Purchase Service] Insufficient stock in Redis for SKU %s: requested %d, available %d", sku, qty, stock)
+		slog.WarnContext(ctx, "[Purchase Service] Insufficient stock in Redis", slog.String("sku", sku), slog.Int("requested", qty), slog.Int("available", stock))
 		return errors.New("stock habis")
 	}
 
 	newStock, err := s.redisRepo.DecreaseStock(ctx, sku, qty)
 	if err != nil {
-		log.Printf("[Purchase Service] Error decreasing stock in Redis for SKU %s: %v", sku, err)
+		slog.ErrorContext(ctx, "[Purchase Service] Error decreasing stock in Redis", slog.String("sku", sku), slog.Any("error", err))
 		return err
 	}
-	log.Printf("[Purchase Service] Decreased stock in Redis for SKU %s. Remaining: %d", sku, newStock)
+	slog.InfoContext(ctx, "[Purchase Service] Decreased stock in Redis", slog.String("sku", sku), slog.Int("remaining", newStock))
 
 	if newStock < 0 {
-		log.Printf("[Purchase Service] Stock fell below 0 (negative) for SKU %s. Rolling back...", sku)
+		slog.WarnContext(ctx, "[Purchase Service] Stock fell below 0 (negative). Rolling back...", slog.String("sku", sku))
 		_ = s.redisRepo.RestoreStock(ctx, sku, qty)
 		return errors.New("stock habis")
 	}
 
-	log.Printf("[Purchase Service] Publishing purchase message to ActiveMQ for SKU: %s, Qty: %d", sku, qty)
-	err = s.mqClient.PublishPurchase(sku, qty)
+	slog.InfoContext(ctx, "[Purchase Service] Publishing purchase message to ActiveMQ", slog.String("sku", sku), slog.Int("qty", qty))
+	err = s.mqClient.PublishPurchase(ctx, sku, qty)
 	if err != nil {
-		log.Printf("[Purchase Service] Failed to send message to ActiveMQ for SKU %s: %v. Rolling back Redis stock.", sku, err)
+		slog.ErrorContext(ctx, "[Purchase Service] Failed to send message to ActiveMQ. Rolling back Redis stock.", slog.String("sku", sku), slog.Any("error", err))
 		_ = s.redisRepo.RestoreStock(ctx, sku, qty)
 		return fmt.Errorf("failed to queue purchase message: %w", err)
 	}
 
-	log.Printf("[Purchase Service] Purchase request successfully queued for SKU: %s", sku)
+	slog.InfoContext(ctx, "[Purchase Service] Purchase request successfully queued", slog.String("sku", sku))
 	return nil
 }
 
-func (s *ProductService) HandlePurchaseMessage(sku string, qty int) error {
-	ctx := context.Background()
-	log.Printf("[ProductService] Background worker reducing database stock for SKU=%s, Qty=%d", sku, qty)
+func (s *ProductService) HandlePurchaseMessage(ctx context.Context, sku string, qty int) error {
+	slog.InfoContext(ctx, "[ProductService] Background worker reducing database stock", slog.String("sku", sku), slog.Int("qty", qty))
 
 	err := s.productrepo.Purchase(ctx, sku, qty)
 	if err != nil {
-		log.Printf("[ProductService] ERROR reducing stock in database: %v. Rolling back Redis reservation.", err)
+		slog.ErrorContext(ctx, "[ProductService] ERROR reducing stock in database. Rolling back Redis reservation.", slog.Any("error", err))
 		// Rollback Redis stock change if DB decrement fails (e.g. database error or out of sync)
 		_ = s.redisRepo.RestoreStock(ctx, sku, qty)
 		return err
 	}
 
-	log.Printf("[ProductService] Successfully reduced database stock for SKU=%s, Qty=%d", sku, qty)
+	slog.InfoContext(ctx, "[ProductService] Successfully reduced database stock", slog.String("sku", sku), slog.Int("qty", qty))
 	return nil
 }
 

@@ -3,7 +3,7 @@ package db
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"Skilltest_erajaya/internal/config"
 
@@ -30,6 +30,6 @@ func ConnectDB(cfg *config.Config) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("failed to ping database: %w", err)
 	}
 
-	log.Printf("Successfully connected to PostgreSQL database: %s", cfg.DBName)
+	slog.Info("Successfully connected to PostgreSQL database", slog.String("db", cfg.DBName))
 	return pool, nil
 }

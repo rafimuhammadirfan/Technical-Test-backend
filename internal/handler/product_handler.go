@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
 
 	"Skilltest_erajaya/internal/model"
@@ -132,7 +132,7 @@ func (h *ProductHandler) Purchase(c *gin.Context) {
 	sku := c.Param("sku")
 	err := h.service.Purchase(c.Request.Context(), sku, req.Qty)
 	if err != nil {
-		log.Printf("[Handler] ERROR purchase failed for SKU %s: %v", sku, err)
+		slog.ErrorContext(c.Request.Context(), "[Handler] ERROR purchase failed", slog.String("sku", sku), slog.Any("error", err))
 		c.JSON(http.StatusBadRequest, gin.H{
 			"message": err.Error(),
 		})
