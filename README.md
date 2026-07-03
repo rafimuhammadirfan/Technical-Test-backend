@@ -49,7 +49,7 @@ Tahap ini berjalan di latar belakang secara asinkron tanpa memblokir respon HTTP
 
 ---
 
-## 🧠 Keputusan Desain & Kontrol Logika (Logic Control Decisions)
+## Keputusan Desain & Kontrol Logika (Logic Control Decisions)
 
 Beberapa keputusan arsitektural dan logika kontrol yang diimplementasikan dalam projek ini meliputi:
 
@@ -84,7 +84,7 @@ Mengidentifikasi bug dalam arsitektur asinkron (di mana log terbagi antara threa
 
 ---
 
-## 📁 Struktur Direktori Projek
+##  Struktur Direktori Projek
 
 ```text
 ├── internal/
@@ -161,7 +161,7 @@ Salin berkas `.env.example` menjadi `.env` di direktori utama projek ini dan ses
 
 ---
 
-## 📡 Spesifikasi API Endpoints
+##  Spesifikasi API Endpoints
 
 Semua endpoint API diawali dengan prefiks `/products`.
 
@@ -217,7 +217,7 @@ Semua endpoint API diawali dengan prefiks `/products`.
 
 ---
 
-## 📊 Pengujian Beban (Stress Test)
+##  Pengujian Beban (Stress Test)
 
 Anda dapat menguji kekuatan API terhadap race condition menggunakan **k6** dengan berkas `stress_test.js` yang disediakan:
 
