@@ -1,0 +1,46 @@
+PS D:\cari loker\SKILLTEST\Skilltest_erajaya> k6 run stress_test.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: stress_test.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 40s max duration (incl. graceful stop):
+              * race_condition_test: 10 iterations for each of 100 VUs (maxDuration: 10s, gracefulStop: 30s)
+
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1000   2404.614359/s
+    checks_succeeded...: 0.10%  1 out of 1000
+    checks_failed......: 99.90% 999 out of 1000
+
+    ✗ status is 202
+      ↳  0% — ✓ 1 / ✗ 999
+
+    HTTP
+    http_req_duration..............: avg=32.92ms min=535.59µs med=20.2ms  max=300.08ms p(90)=71.9ms  p(95)=127.32ms
+      { expected_response:true }...: avg=10.08ms min=10.08ms  med=10.08ms max=10.08ms  p(90)=10.08ms p(95)=10.08ms 
+    http_req_failed................: 99.90% 999 out of 1000
+    http_reqs......................: 1000   2404.614359/s
+
+    EXECUTION
+    iteration_duration.............: avg=35.23ms min=535.59µs med=20.53ms max=320.71ms p(90)=93.6ms  p(95)=148.02ms
+    iterations.....................: 1000   2404.614359/s
+
+    NETWORK
+    data_received..................: 187 kB 450 kB/s
+    data_sent......................: 153 kB 368 kB/s
+
+
+
+
+running (00.4s), 000/100 VUs, 1000 complete and 0 interrupted iterations
+race_condition_test ✓ [======================================] 100 VUs  00.4s/10s  1000/1000 iters, 10 per VU

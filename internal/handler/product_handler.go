@@ -140,6 +140,6 @@ func (h *ProductHandler) Purchase(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusAccepted, gin.H{
-		"message": "Order sedang diproses",
+		"message": "Order berhasil diproses",
 	})
 }

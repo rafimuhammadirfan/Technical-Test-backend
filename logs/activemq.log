@@ -1,14 +1,7 @@
-2026/07/03 23:29:11 [ActiveMQ] Subscribing to queue: queue.purchase
-2026/07/03 23:29:11 [ActiveMQ] Consumer started successfully
-2026/07/03 23:29:34 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
-2026/07/03 23:29:34 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:34 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:38 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
-2026/07/03 23:29:38 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:38 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:39 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
-2026/07/03 23:29:39 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:39 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:45 [Purchase Service] Publishing purchase message to ActiveMQ for SKU: a111, Qty: 1
-2026/07/03 23:29:45 [ActiveMQ] Published purchase message: SKU=a111, Qty=1
-2026/07/03 23:29:46 [ActiveMQ] Received purchase message: SKU=a111, Qty=1
+{"time":"2026-07-03T23:57:12.9357213+07:00","level":"INFO","msg":"[ActiveMQ] Subscribing to queue","queue":"queue.purchase"}
+{"time":"2026-07-03T23:57:12.9362486+07:00","level":"INFO","msg":"[ActiveMQ] Consumer started successfully"}
+{"time":"2026-07-04T00:00:07.2387857+07:00","level":"INFO","msg":"[ActiveMQ] Subscribing to queue","queue":"queue.purchase"}
+{"time":"2026-07-04T00:00:07.2392943+07:00","level":"INFO","msg":"[ActiveMQ] Consumer started successfully"}
+{"time":"2026-07-04T00:03:04.1102186+07:00","level":"INFO","msg":"[Purchase Service] Publishing purchase message to ActiveMQ","sku":"a111","qty":1,"trace_id":"bfa80066af959d0b"}
+{"time":"2026-07-04T00:03:04.1102186+07:00","level":"INFO","msg":"[ActiveMQ] Published purchase message","sku":"a111","qty":1,"trace_id":"bfa80066af959d0b"}
+{"time":"2026-07-04T00:03:04.1600168+07:00","level":"INFO","msg":"[ActiveMQ] Received purchase message","sku":"a111","qty":1,"trace_id":"bfa80066af959d0b"}
