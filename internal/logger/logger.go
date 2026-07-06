@@ -75,17 +75,14 @@ func InitLogger() {
 		stderr:       os.Stderr,
 	}
 
-	// Configure default slog to write JSON to our LogRouter
 	jsonHandler := slog.NewJSONHandler(router, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	})
 	ctxHandler := &ContextHandler{Handler: jsonHandler}
 	slog.SetDefault(slog.New(ctxHandler))
 
-	// Keep standard library log output to our router (for any log.Printf calls)
 	log.SetOutput(router)
 
-	// Set Gin writers to route through our logger
 	gin.DefaultWriter = router
 	gin.DefaultErrorWriter = router
 }
@@ -94,13 +91,11 @@ func (r *LogRouter) Write(p []byte) (n int, err error) {
 	msg := string(p)
 	lowerMsg := strings.ToLower(msg)
 
-	// Check if this is an error log
-	isError := strings.Contains(lowerMsg, "error") || 
-		strings.Contains(lowerMsg, "failed") || 
+	isError := strings.Contains(lowerMsg, "error") ||
+		strings.Contains(lowerMsg, "failed") ||
 		strings.Contains(lowerMsg, "fatal") ||
 		strings.Contains(lowerMsg, "warn")
 
-	// Check if Gin request log has a status code 4xx or 5xx
 	if !isError && strings.Contains(msg, "[GIN]") {
 		for status := 400; status <= 599; status++ {
 			statusStr := fmt.Sprintf("| %d |", status)
@@ -111,15 +106,12 @@ func (r *LogRouter) Write(p []byte) (n int, err error) {
 		}
 	}
 
-	// 1. Write to app.log (always)
 	_, _ = r.appFile.Write(p)
 
-	// 2. Write to error.log if it is an error
 	if isError {
 		_, _ = r.errorFile.Write(p)
 	}
 
-	// 3. Route to specific logs
 	isRedis := strings.Contains(lowerMsg, "redis")
 	isMQ := strings.Contains(lowerMsg, "activemq") || strings.Contains(lowerMsg, "stomp")
 
@@ -130,11 +122,9 @@ func (r *LogRouter) Write(p []byte) (n int, err error) {
 		_, _ = r.activemqFile.Write(p)
 	}
 
-	// 4. Console log filter:
-	// Only write to terminal if it's a GIN access log OR critical startup logs
 	isGinLog := strings.Contains(msg, "[GIN]")
-	isStartupLog := strings.Contains(lowerMsg, "connected") || 
-		strings.Contains(lowerMsg, "running") || 
+	isStartupLog := strings.Contains(lowerMsg, "connected") ||
+		strings.Contains(lowerMsg, "running") ||
 		strings.Contains(lowerMsg, "listening") ||
 		strings.Contains(lowerMsg, "started")
 

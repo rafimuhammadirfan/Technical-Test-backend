@@ -17,7 +17,6 @@ import (
 )
 
 func SetupRouter(cfg *config.Config, db *pgxpool.Pool) *gin.Engine {
-	// Initialize ActiveMQ client
 	mqClient, err := messaging.NewActiveMQClient(cfg)
 	if err != nil {
 		log.Fatalf("failed to connect to ActiveMQ: %v", err)
@@ -27,21 +26,17 @@ func SetupRouter(cfg *config.Config, db *pgxpool.Pool) *gin.Engine {
 	redisRepo := repository.NewRedisRepository(cfg.NewRedisClient())
 	productService := service.NewProductService(productRepo, redisRepo, mqClient)
 
-	// Sync stock from database to Redis on startup
 	if err := productService.SyncStockToRedis(context.Background()); err != nil {
 		log.Fatal(err)
 	}
 
-	// Start ActiveMQ background consumer
 	productService.StartConsumer(context.Background())
 
 	productHandler := handler.NewProductHandler(productService)
 
-	// Initialize router
 	r := gin.New()
 	r.Use(middleware.TraceMiddleware())
-	
-	// Custom Gin logger formatter to include trace ID
+
 	r.Use(gin.LoggerWithFormatter(func(params gin.LogFormatterParams) string {
 		traceID := ""
 		if tid, exists := params.Keys[string(logger.TraceIDKey)]; exists {
@@ -57,7 +52,7 @@ func SetupRouter(cfg *config.Config, db *pgxpool.Pool) *gin.Engine {
 			traceID,
 		)
 	}))
-	
+
 	r.Use(gin.Recovery())
 
 	routes := r.Group("/products")

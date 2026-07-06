@@ -43,7 +43,6 @@ func (c *ActiveMQClient) Close() {
 	}
 }
 
-// PublishPurchase sends a purchase message to ActiveMQ
 func (c *ActiveMQClient) PublishPurchase(ctx context.Context, sku string, qty int) error {
 	traceID := ""
 	if tid, ok := ctx.Value(logger.TraceIDKey).(string); ok {
@@ -70,7 +69,6 @@ func (c *ActiveMQClient) PublishPurchase(ctx context.Context, sku string, qty in
 	return nil
 }
 
-// StartConsumer starts consuming purchase messages in a background goroutine
 func (c *ActiveMQClient) StartConsumer(ctx context.Context, processFunc func(ctx context.Context, sku string, qty int) error) {
 	go func() {
 		for {
@@ -84,7 +82,6 @@ func (c *ActiveMQClient) StartConsumer(ctx context.Context, processFunc func(ctx
 					slog.ErrorContext(ctx, "[ActiveMQ] Subscription failed. Retrying in 5s...", slog.Any("error", err))
 					time.Sleep(5 * time.Second)
 
-					// Attempt to reconnect if connection lost
 					newConn, err := config.NewActiveMQ(c.cfg)
 					if err == nil {
 						c.conn = newConn
@@ -103,12 +100,10 @@ func (c *ActiveMQClient) StartConsumer(ctx context.Context, processFunc func(ctx
 					var pm PurchaseMessage
 					if err := json.Unmarshal(msg.Body, &pm); err != nil {
 						slog.ErrorContext(ctx, "[ActiveMQ] Error unmarshaling message", slog.Any("error", err), slog.String("body", string(msg.Body)))
-						// Ack to discard malformed messages
 						_ = c.conn.Ack(msg)
 						continue
 					}
 
-					// Create message context with trace ID
 					msgCtx := context.Background()
 					if pm.TraceID != "" {
 						msgCtx = context.WithValue(msgCtx, logger.TraceIDKey, pm.TraceID)

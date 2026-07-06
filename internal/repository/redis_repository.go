@@ -17,21 +17,18 @@ func NewRedisRepository(client *redis.Client) *RedisRepository {
 	}
 }
 
-// Set stock ke Redis
 func (r *RedisRepository) SetStock(ctx context.Context, sku string, qty int) error {
 	key := fmt.Sprintf("stock:%s", sku)
 
 	return r.client.Set(ctx, key, qty, 0).Err()
 }
 
-// Ambil stock dari Redis
 func (r *RedisRepository) GetStock(ctx context.Context, sku string) (int, error) {
 	key := fmt.Sprintf("stock:%s", sku)
 
 	return r.client.Get(ctx, key).Int()
 }
 
-// Hapus stock dari Redis
 func (r *RedisRepository) DeleteStock(ctx context.Context, sku string) error {
 	key := fmt.Sprintf("stock:%s", sku)
 
